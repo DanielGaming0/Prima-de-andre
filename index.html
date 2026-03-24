@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Queda da Oligarquia | Revolução de 1930</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --accent: #d4af37;
+            --accent-bright: #ffdf7e;
+            --bg-deep: #08080a;
+            --bg-card: rgba(25, 25, 30, 0.8);
+            --text-gold: #e2c275;
+            --text-main: #f0f0f0;
+            --text-dim: #b0b0b0;
+            --transition-main: all 1s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- BACKGROUND DINÂMICO --- */
+        .canvas-bg {
+            position: fixed; inset: 0; z-index: -1;
+            background: radial-gradient(circle at 50% 50%, #15151a 0%, #050507 100%);
+        }
+
+        .ambient-light {
+            position: absolute; width: 70vmax; height: 70vmax;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.07) 0%, transparent 70%);
+            border-radius: 50%; pointer-events: none;
+            filter: blur(100px); animation: drift 30s infinite alternate ease-in-out;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(-20%, -20%) scale(1); }
+            100% { transform: translate(30%, 20%) scale(1.3); }
+        }
+
+        /* --- ESTRUTURA --- */
+        .slider { position: relative; width: 100%; height: 100%; perspective: 1500px; }
+
+        .slide {
+            position: absolute; inset: 0;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            padding: 5% 8%; opacity: 0; visibility: hidden;
+            transition: var(--transition-main);
+            transform: scale(1.1) translateY(50px);
+        }
+
+        .slide.active {
+            opacity: 1; visibility: visible;
+            transform: scale(1) translateY(0);
+        }
+
+        .content-wrapper { width: 100%; max-width: 1200px; }
+
+        /* --- TIPOGRAFIA --- */
+        .title-pre {
+            font-family: 'Space Grotesk'; text-transform: uppercase; letter-spacing: 0.6em;
+            color: var(--accent); font-size: 0.85rem; margin-bottom: 1.5rem; display: block;
+        }
+
+        h1 {
+            font-family: 'Playfair Display'; font-size: clamp(3rem, 10vw, 6.5rem);
+            line-height: 1.1; margin-bottom: 2rem;
+        }
+
+        h2 { font-family: 'Playfair Display'; font-size: 2.8rem; color: var(--text-gold); margin-bottom: 1.5rem; }
+
+        .hero-desc {
+            font-size: 1.3rem; max-width: 750px; color: var(--text-dim);
+            line-height: 1.7; border-left: 3px solid var(--accent); padding-left: 2rem;
+        }
+
+        /* --- COMPONENTES --- */
+        .glass-panel {
+            background: var(--bg-card); border: 1px solid rgba(212, 175, 55, 0.15);
+            padding: 40px; border-radius: 8px; backdrop-filter: blur(15px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+        }
+
+        .grid-main { display: grid; grid-template-columns: 1fr 1fr; gap: 50px; align-items: center; }
+
+        .card-stat {
+            background: rgba(255,255,255,0.03); padding: 25px; border-radius: 8px;
+            margin-top: 20px; border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .timeline-container { border-left: 2px solid var(--accent); padding-left: 30px; margin-top: 30px; }
+        .timeline-event { margin-bottom: 40px; position: relative; }
+        .timeline-event::before {
+            content: ''; position: absolute; left: -37px; top: 10px;
+            width: 12px; height: 12px; background: var(--accent); border-radius: 50%;
+        }
+
+        /* --- UI --- */
+        .nav-ui {
+            position: fixed; bottom: 40px; right: 50px; z-index: 100;
+            display: flex; gap: 15px;
+        }
+
+        .nav-btn {
+            background: transparent; border: 1px solid var(--accent); color: var(--accent);
+            width: 55px; height: 55px; border-radius: 50%; cursor: pointer;
+            transition: 0.3s; display: grid; place-items: center;
+        }
+
+        .nav-btn:hover { background: var(--accent); color: #000; }
+
+        .progress-bar {
+            position: fixed; top: 0; left: 0; height: 4px; background: var(--accent);
+            width: 0%; z-index: 1000; transition: 0.5s ease;
+        }
+
+        .slide-counter {
+            position: fixed; left: 50px; bottom: 40px; font-family: 'Space Grotesk';
+            color: var(--text-dim); font-size: 0.9rem;
+        }
+
+        /* Animação de elementos internos */
+        .slide .reveal { opacity: 0; transform: translateY(30px); transition: 0.8s ease forwards; }
+        .slide.active .reveal { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: 0.3s; }
+        .delay-2 { transition-delay: 0.5s; }
+
+    </style>
+</head>
+<body>
+
+    <div class="canvas-bg"><div class="ambient-light"></div></div>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="slider" id="slider">
+        
+        <div class="slide active">
+            <div class="content-wrapper">
+                <span class="title-pre reveal">Crise e Ruptura</span>
+                <h1 class="reveal delay-1">O Fim da<br><i>República Velha</i></h1>
+                <p class="hero-desc reveal delay-2">
+                    A queda do domínio das oligarquias cafeeiras e o nascimento do Brasil moderno. 
+                    Uma jornada de 1889 a 1930.
+                </p>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="content-wrapper">
+                <div class="grid-main">
+                    <div class="reveal">
+                        <span class="title-pre">Contexto Anterior</span>
+                        <h2>A Política do Café com Leite</h2>
+                        <p class="hero-desc">Alternância de poder entre São Paulo (café) e Minas Gerais (leite). Um sistema mantido pelo <b>Coronelismo</b> e pelo <b>Voto de Cabresto</b>.</p>
+                    </div>
+                    <div class="glass-panel reveal delay-1">
+                        <div class="card-stat">
+                            <i class="fa-solid fa-handshake"></i>
+                            <h4 style="color:var(--accent)">Política dos Governadores</h4>
+                            <p>O apoio mútuo entre governo federal e estadual que impedia oposições.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="content-wrapper">
+                <div class="grid-main">
+                    <div class="glass-panel reveal">
+                        <h3 style="color:var(--accent)">O Tenentismo</h3>
+                        <p>Jovens oficiais do exército clamavam por reformas, voto secreto e o fim da corrupção oligárquica. Movimentos como os <b>18 do Forte</b> e a <b>Coluna Prestes</b> feriram a estabilidade do regime.</p>
+                    </div>
+                    <div class="reveal delay-1">
+                        <h2>A Pressão das Armas</h2>
+                        <p class="hero-desc">O exército deixou de ser o "braço forte" das oligarquias para se tornar o motor da mudança social.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="content-wrapper">
+                <div class="text-center" style="text-align: center; margin-bottom: 40px;">
+                    <h2 class="reveal">O Golpe de Misericórdia Econômico</h2>
+                </div>
+                <div class="grid-main">
+                    <div class="reveal delay-1">
+                        <p class="hero-desc">A Quebra da Bolsa de NY (1929) fez o preço do café despencar. O Brasil perdeu sua única fonte de riqueza, e a elite paulista perdeu o apoio dos outros estados.</p>
+                    </div>
+                    <div class="glass-panel reveal delay-2">
+                        <i class="fa-solid fa-chart-line" style="font-size: 3rem; color: var(--accent); margin-bottom: 20px;"></i>
+                        <h3>Fim da Proteção</h3>
+                        <p>O governo já não podia mais comprar as sacas de café excedentes. A economia ruiu.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="content-wrapper">
+                <div class="grid-main">
+                    <div class="reveal">
+                        <span class="title-pre">Eleições de 1930</span>
+                        <h2>A Aliança Liberal</h2>
+                        <p>Washington Luís (SP) traiu o acordo com Minas e indicou Júlio Prestes. Em resposta, Minas se uniu ao RS e PB, lançando <b>Getúlio Vargas</b>.</p>
+                    </div>
+                    <div class="glass-panel reveal delay-1">
+                        <ul style="list-style: none;">
+                            <li style="margin-bottom: 15px;"><i class="fa-solid fa-check var(--accent)"></i> Voto Secreto</li>
+                            <li style="margin-bottom: 15px;"><i class="fa-solid fa-check var(--accent)"></i> Incentivo à Indústria</li>
+                            <li><i class="fa-solid fa-check var(--accent)"></i> Leis Trabalhistas</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="content-wrapper">
+                <h2 class="reveal">Outubro de 1930: O Desfecho</h2>
+                <div class="timeline-container reveal delay-1">
+                    <div class="timeline-event">
+                        <span style="color:var(--accent); font-weight: bold;">JULHO</span>
+                        <h3>Morte de João Pessoa</h3>
+                        <p>O assassinato do vice de Vargas vira o combustível emocional para a revolta.</p>
+                    </div>
+                    <div class="timeline-event">
+                        <span style="color:var(--accent); font-weight: bold;">03 OUTUBRO</span>
+                        <h3>Início do Levante</h3>
+                        <p>Tropas partem do RS e MG lideradas por militares e civis em direção ao Rio.</p>
+                    </div>
+                    <div class="timeline-event">
+                        <span style="color:var(--accent); font-weight: bold;">03 NOVEMBRO</span>
+                        <h3>Vargas assume o Poder</h3>
+                        <p>É o fim oficial da República Velha e início da Era Vargas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <div class="content-wrapper">
+                <div class="text-center" style="text-align: center;">
+                    <h1 class="reveal">Legado</h1>
+                    <div class="grid-main" style="margin-top: 40px;">
+                        <div class="glass-panel reveal delay-1">
+                            <h3>Centralização</h3>
+                            <p>O poder sai dos estados e foca no Governo Federal.</p>
+                        </div>
+                        <div class="glass-panel reveal delay-2">
+                            <h3>Cidadania</h3>
+                            <p>Criação da Justiça Eleitoral e o futuro voto feminino (1932).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="slide-counter" id="counter">01 / 07</div>
+    <div class="nav-ui">
+        <button class="nav-btn" onclick="changeSlide(-1)"><i class="fa-solid fa-chevron-up"></i></button>
+        <button class="nav-btn" onclick="changeSlide(1)"><i class="fa-solid fa-chevron-down"></i></button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const bar = document.getElementById('progressBar');
+        const counter = document.getElementById('counter');
+        let isMoving = false;
+
+        function updateUI() {
+            slides.forEach((s, i) => {
+                s.classList.toggle('active', i === currentSlide);
+            });
+            const progress = ((currentSlide + 1) / slides.length) * 100;
+            bar.style.width = progress + '%';
+            counter.innerText = `${String(currentSlide + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+        }
+
+        function changeSlide(dir) {
+            if (isMoving) return;
+            let next = currentSlide + dir;
+            if (next >= 0 && next < slides.length) {
+                isMoving = true;
+                currentSlide = next;
+                updateUI();
+                setTimeout(() => isMoving = false, 1000);
+            }
+        }
+
+        window.addEventListener('wheel', e => {
+            if (Math.abs(e.deltaY) > 40) changeSlide(e.deltaY > 0 ? 1 : -1);
+        });
+
+        window.addEventListener('keydown', e => {
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') changeSlide(-1);
+        });
+
+        // Swipe para Mobile
+        let startY = 0;
+        window.addEventListener('touchstart', e => startY = e.touches[0].clientY);
+        window.addEventListener('touchend', e => {
+            let endY = e.changedTouches[0].clientY;
+            if (startY - endY > 50) changeSlide(1);
+            if (startY - endY < -50) changeSlide(-1);
+        });
+    </script>
+</body>
+</html>
